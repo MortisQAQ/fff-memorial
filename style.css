@@ -1,0 +1,159 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --ink: #2b302b;
+  --soft: #67695f;
+  --rule: #cbc7b9;
+  --seal: #924c38;
+  --forest: #30483f;
+  --serif: Baskerville, "Times New Roman", "Songti SC", "Noto Serif CJK SC", STSong, SimSun, serif;
+  --sans: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse at 72% 24%, #fffaf0 0%, transparent 66%), linear-gradient(115deg,#f2ece0,transparent 47%);
+  font: 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' d='M0 0h160v160H0z' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E");
+}
+button, textarea { font: inherit; color: inherit }
+button, a { -webkit-tap-highlight-color: transparent }
+button { cursor: pointer; border: 0; background: none }
+button:disabled { cursor: default; opacity: .42 }
+button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visible { outline: 2px solid #ae694d; outline-offset: 3px }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden }
+.shell { width: min(1190px, calc(100% - clamp(48px,10.5vw,172px))); margin-inline: auto }
+.bar-inner, .brand, .utilities, .clock-wrap, #sound, .eyebrow, .vigil-button, .orbit-hint, .section-heading, .ritual, .footer, .dialog-top, .icon-button { display: flex; align-items: center }
+.bar-inner { height: 79px; justify-content: space-between; border-bottom: 1px solid var(--rule) }
+.brand { gap: 12px; color: var(--ink); text-decoration: none }
+.brand-star { width: 35px; height: 35px; color: var(--seal); transform: rotate(-3deg) }
+.brand span { font: 600 23px/1 var(--serif); letter-spacing: .14em }
+.brand small { padding-left: 13px; border-left: 1px solid var(--rule); font: 10px/1.2 Georgia,serif; letter-spacing: .18em; color: var(--soft) }
+.utilities { gap: 18px; font-size: 13px }
+#sound { min-height: 40px; gap: 8px; padding: 0 5px }
+#sound:hover, #sound[aria-pressed="true"] { color: var(--seal) }
+.line-icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.clock-wrap { gap: 8px; padding-left: 19px; border-left: 1px solid var(--rule); font: 13px/1.2 ui-monospace,Consolas,monospace; color: var(--soft) }
+.clock-wrap i { width: 5px; height: 5px; background: #6f8068; border-radius: 50% }
+.hero { display: grid; grid-template-columns: minmax(0,.74fr) minmax(0,1.26fr); column-gap: clamp(20px,3.8vw,65px); align-items: center; padding: clamp(30px,4vh,56px) 2.4% 30px }
+.dedication { padding-left: clamp(0px,2vw,34px); padding-bottom: 15px }
+.eyebrow { gap: 12px; color: var(--seal); font: italic 20px/1.3 var(--serif); letter-spacing: .035em }
+.eyebrow span { width: 30px; height: 1px; background: currentColor }
+h1 { font: 400 clamp(88px,8.6vw,137px)/.94 var(--serif); letter-spacing: -.056em; margin: 11px 0 15px }
+.verse { margin: 20px 0 26px; font: 400 clamp(20px,1.65vw,27px)/1.85 var(--serif); letter-spacing: .12em; color: #53594e }
+.vigil-button { gap: 12px; justify-content: center; width: fit-content; padding: 11px 22px; color: #faf3df; background: var(--forest); border: 1px solid #293f36; border-radius: 3px; font: 550 15px/1.5 var(--serif); letter-spacing: .12em; transition: background .18s }
+.vigil-button:hover { background: #20392f }
+.plate { margin: 0; min-width: 0 }
+.scene-area {
+  isolation: isolate; position: relative; width: 100%; height: clamp(338px,47vh,500px); overflow: hidden;
+  border-radius: 49% 49% 2px 2px / 30% 30% 2px 2px;
+  border: 1px solid #727863;
+  background: radial-gradient(ellipse at 57% 50%,#677765 0%,#4b6053 39%,#344b43 71%,#273e39 100%);
+}
+.scene-area::after { content: ""; position: absolute; inset: 5px; border: 1px solid #e2dabb53; border-radius: inherit; pointer-events: none }
+.night-sky { pointer-events: none; position: absolute; inset: 0; overflow: hidden; opacity: .82;
+  background-image: radial-gradient(1px 1px at 13% 31%,#eee1af 50%,transparent),radial-gradient(1px 1px at 33% 80%,#e4d1a5 50%,transparent),radial-gradient(1.6px 1.6px at 75% 16%,#e4d1a5 40%,transparent),radial-gradient(1px 1px at 86% 56%,#e4d1a5 60%,transparent);
+  background-size: 37% 56%,49% 71%,62% 51%,41% 38%;
+}
+.night-sky::before { content: ""; position: absolute; right: 15%; top: 19%; width: clamp(32px,3.6vw,56px); aspect-ratio: 1; border-radius: 50%; background: repeating-linear-gradient(-23deg,#e1d5ac99 0 1px,#e0cea433 1px 3px); box-shadow: 0 0 0 4px #c6c1940a,0 0 0 5px #e8d8a025 }
+#garden, .fallback-art { position: absolute; inset: 9px 4px 5px }
+.fallback-art { background: url("./garden-still.webp?v=folio") center/contain no-repeat }
+.scene-area:has(.garden-ready) .fallback-art { visibility: hidden }
+#garden canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y }
+#garden canvas:active { cursor: grabbing }
+.plate-caption { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 36px; border-bottom: 1px solid var(--rule); color: var(--soft); font-size: 12px }
+.plate-title { font-family: var(--serif); letter-spacing: .15em }.plate-title span { color: #a69c83; padding-inline: 4px }
+.orbit-hint { font-size: 12px; gap: 6px }
+.orbit-hint .line-icon { width: 16px; height: 16px }
+.plate:not(:has(.garden-ready)) .orbit-hint { visibility: hidden }
+.rituals { padding: 0 0 12px }
+.section-heading { gap: 20px; margin: 0 0 9px }
+h2 { margin: 0; font: 500 24px/1.4 var(--serif); letter-spacing: .1em }
+.rule { flex: 1; height: 1px; background: var(--rule) }
+.cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 3px double var(--rule); padding: 13px 0 17px }
+.ritual { min-width: 0; position: relative; text-align: left; gap: clamp(10px,1.2vw,22px); padding: 6px clamp(12px,2vw,34px); min-height: 96px; transition: background-color .2s }
+.ritual + .ritual { border-left: 1px solid var(--rule) }
+.ritual:hover { background-color: #c5b99920 }
+.art { flex: none; position: relative; width: clamp(64px,6vw,86px); aspect-ratio: 1 }
+.art svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .25s }
+.ritual:hover .art svg { transform: translateY(-2px) rotate(-3deg) }
+.card-text { display: grid; gap: 5px }
+.card-text strong { font: 600 clamp(19px,1.55vw,23px)/1.4 var(--serif); letter-spacing: .08em }
+.card-text small { color: var(--soft); font-size: 13px }
+.plus { margin-left: auto; width: 14px; height: 14px; color: #938977 }
+.footer { justify-content: center; gap: 14px; min-height: 62px; color: #78776c }
+.footer-line { height: 1px; width: 26px; background: var(--rule) }
+.footer-en { font: italic 14px/1.5 var(--serif); letter-spacing: .04em }
+dialog { color: var(--ink); background: #faf6ec; width: min(490px,calc(100% - 32px)); max-height: 85svh; padding: clamp(21px,4.2vw,36px); border: 1px solid #aea58f; border-top: 3px solid var(--seal); border-radius: 3px; box-shadow: 0 20px 80px #1a211b45 }
+dialog::backdrop { background: #232d28a6; backdrop-filter: blur(4px) }
+.dialog-top { justify-content: space-between }.icon-button { justify-content: center; width: 42px; height: 42px }
+.privacy { margin: 9px 0 23px; color: var(--soft); font-size: 14px }
+dialog label { display: block; font-size: 14px; margin-bottom: 7px }
+textarea { width: 100%; min-height: 112px; max-height: 36vh; resize: vertical; border: 1px solid var(--rule); padding: 5px 12px; border-radius: 2px; font: 17px/32px var(--serif); background: repeating-linear-gradient(transparent 0 31px,#b3a88d4a 31px 32px) 0 5px #fffaf0 }
+dialog .vigil-button { background: var(--seal); border-color: #7d422f; margin-top: 10px }
+.saved-note { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 10px }.saved-note p { white-space: pre-wrap; overflow-wrap: anywhere }
+.note-heading { display: flex; align-items: center; justify-content: space-between; color: var(--soft); font-size: 13px }
+.note-delete { color: var(--seal); min-height: 40px; text-decoration: underline }
+#toast { pointer-events: none; position: fixed; z-index: 6; bottom: 24px; left: 50%; transform: translate(-50%,6px); width: max-content; max-width: 90%; padding: 10px 19px; border-radius: 4px; background: var(--forest); color: #fff7e9; opacity: 0; transition: .2s; font-size: 14px }
+#toast.is-visible { opacity: 1; transform: translate(-50%,0) }
+.vigil-controls, .zoom-tools { display: none }
+body.vigil-mode { color-scheme: dark; background: radial-gradient(ellipse at 50% 42%,#2b4037,#152420 60%,#101b18); color: #eeeade }
+.vigil-mode::after { opacity: .028 }
+.vigil-mode :is(.topbar,.dedication,.rituals,.footer,.plate-caption,.night-sky) { display: none }
+.vigil-mode main { width: 100% }
+.vigil-mode .hero { display: flex; min-height: 100svh; padding: 0 8px max(115px,16svh); justify-content: center }
+.vigil-mode .plate { width: 100% }
+.vigil-mode .scene-area { height: calc(100svh - max(115px,16svh)); background: transparent; border: 0; border-radius: 0 }
+.vigil-mode .scene-area::after { content: none }
+.vigil-mode #garden { inset: 0 }
+.vigil-mode #garden canvas { touch-action: none !important }
+.vigil-mode .vigil-controls { display: grid; justify-items: center; gap: 10px; position: fixed; z-index: 2; left: 0; right: 0; bottom: max(13px,env(safe-area-inset-bottom)); pointer-events: none }
+.vigil-controls button { pointer-events: auto }
+.vigil-mode:has(#garden.garden-ready) .zoom-tools, .zoom-buttons, .vigil-status { display: flex; align-items: center; justify-content: center }
+.zoom-tools,.vigil-status { gap: 14px }
+.zoom-hint { color: #bcc5ba; font-size: 13px }
+.zoom-buttons { border: 1px solid #718276; background: #23352d; border-radius: 4px; overflow: hidden }
+.zoom-buttons button { min-width: 42px; min-height: 40px; font-size: 19px }
+.zoom-buttons button:focus-visible { outline-offset: -3px }
+#zoom-level { font: 14px/1.3 ui-monospace,Consolas,monospace; min-width: 46px; text-align: center }
+#zoom-reset { border-left: 1px solid #65746a; font-size: 13px; padding-inline: 12px }
+.vigil-status { color: #e4e0d2; font-size: 14px }.vigil-name { font-family: var(--serif); letter-spacing: .08em }
+#vigil-time { font: 14px ui-monospace,Consolas,monospace }
+#exit-vigil { border-bottom: 1px solid #a4a48a; min-height: 40px; padding: 5px 3px }
+@media(max-width:900px) {
+  .hero { grid-template-columns: .7fr 1.3fr; padding-inline: 0; gap: 15px }
+  .dedication { padding-left: 0 }
+  .ritual { padding-inline: 9px; gap: 8px }.art { width: 59px }
+  .plus { display: none }
+}
+@media(max-width:670px) {
+  .shell { width: calc(100% - 36px) }
+  .bar-inner { height: 59px }.brand { gap: 8px }.brand span { font-size: 20px }.brand-star { width: 29px; height: 29px }
+  .brand small { display: none }.utilities { gap: 9px }.clock-wrap { padding-left: 11px }
+  .hero { display: flex; flex-direction: column; align-items: stretch; gap: 21px; padding: 24px 0 }
+  .dedication { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 18px; padding: 0 }
+  .eyebrow { grid-column: 1/-1; font-size: 16px; gap: 8px }.eyebrow span { width: 22px }
+  h1 { font-size: clamp(66px,14vw,92px); margin: 8px 0 10px }
+  .verse { margin: 0; font-size: clamp(15px,3.8vw,18px); line-height: 1.8; letter-spacing: .04em; padding-left: 16px; border-left: 1px solid var(--rule) }
+  .vigil-button { font-size: 14px; padding: 9px 16px; min-height: 42px }
+  .dedication .vigil-button { grid-column: 1/-1 }
+  .scene-area { height: clamp(256px,72vw,360px) }
+  .plate-caption { min-height: 30px }
+  h2 { font-size: 21px }.section-heading { gap: 12px; margin-bottom: 2px }
+  .cards { padding: 8px 0 12px }.ritual { flex-direction: column; text-align: center; gap: 2px; min-height: 85px; padding: 2px 3px 6px }
+  .art { width: clamp(54px,15vw,75px) }.card-text strong { font-size: 17px; letter-spacing: .045em }.card-text small { display: none }
+  .footer { min-height: 44px }
+  .vigil-mode .hero { padding-inline: 0; justify-content: center }
+  .zoom-tools { flex-direction: column; gap: 5px }.zoom-hint { font-size: 12px }
+  .vigil-mode .vigil-controls { gap: 3px }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition-duration: .01ms !important; animation-duration: .01ms !important }
+}
