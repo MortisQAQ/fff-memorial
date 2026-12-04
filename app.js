@@ -10,6 +10,8 @@ const vigilButton = byId('vigil');
 const state = { candles: 0, flowers: 0, vigil: false };
 let notes = [];
 let scene = null;
+let visitors = [];
+let fallbackVisitors = null;
 let toastTimer;
 let vigilStart = 0;
 
@@ -293,8 +295,9 @@ window.setInterval(refreshTime, 1000);
 
 async function startGarden() {
   try {
-    const { mountGarden } = await import('./garden.js?v=folio');
+    const { mountGarden } = await import('./garden.js?v=companions');
     scene = await mountGarden(garden, { ...state }, showZoom);
+    scene.setVisitors(visitors);
     reflectGarden();
     garden.classList.add('garden-ready');
     const canvas = garden.querySelector('canvas');
@@ -308,3 +311,23 @@ async function startGarden() {
   }
 }
 startGarden();
+
+async function startPresence() {
+  const [{ watchVisitors }, { mountFallbackVisitors }] = await Promise.all([
+    import('./presence.js?v=companions'),
+    import('./silhouette-fallback.js?v=companions')
+  ]);
+  fallbackVisitors = mountFallbackVisitors(document.querySelector('.fallback-art'));
+  const stop = watchVisitors(ids => {
+    visitors = ids;
+    scene?.setVisitors(ids);
+    fallbackVisitors.setVisitors(ids);
+  });
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) {
+      stop();
+      fallbackVisitors.dispose();
+    }
+  });
+}
+startPresence();
