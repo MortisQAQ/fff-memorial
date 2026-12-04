@@ -64,7 +64,7 @@ h1 { font: 400 clamp(88px,8.6vw,137px)/.94 var(--serif); letter-spacing: -.056em
 }
 .night-sky::before { content: ""; position: absolute; right: 15%; top: 19%; width: clamp(32px,3.6vw,56px); aspect-ratio: 1; border-radius: 50%; background: repeating-linear-gradient(-23deg,#e1d5ac99 0 1px,#e0cea433 1px 3px); box-shadow: 0 0 0 4px #c6c1940a,0 0 0 5px #e8d8a025 }
 #garden, .fallback-art { position: absolute; inset: 9px 4px 5px }
-.fallback-art { background: url("./garden-still.webp?v=folio") center/contain no-repeat }
+.fallback-art { background: url("./garden-still.webp?v=mist") center/contain no-repeat }
 .scene-area:has(.garden-ready) .fallback-art { visibility: hidden }
 #garden canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y }
 #garden canvas:active { cursor: grabbing }

@@ -1,3 +1,5 @@
+import { createOfferingStore, offeringPrefix } from './offerings.js?v=mist';
+
 const byId = (id) => document.getElementById(id);
 const keyPrefix = 'fff-memorial.v1.';
 const garden = byId('garden');
@@ -7,7 +9,10 @@ const noteText = byId('note-text');
 const noteList = byId('note-list');
 const soundButton = byId('sound');
 const vigilButton = byId('vigil');
-const state = { candles: 0, flowers: 0, vigil: false };
+const offerings = createOfferingStore();
+const state = { candles: [], flowers: [], vigil: false };
+let offeringTimer;
+let fallbackOfferings = null;
 let notes = [];
 let scene = null;
 let visitors = [];
@@ -42,11 +47,6 @@ function write(key, value) {
   }
 }
 
-function count(key) {
-  const value = read(key, 0);
-  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
-}
-
 function readNotes() {
   const value = read('notes', []);
   return Array.isArray(value) ? value.filter(note =>
@@ -70,22 +70,33 @@ toast.setAttribute('aria-live', 'polite');
 toast.setAttribute('aria-atomic', 'true');
 
 function reflectGarden() {
-  for (const [key, id] of [['candles', 'candle'], ['flowers', 'flower']]) {
-    byId(id).dataset.count = String(state[key]);
-    garden.dataset[key] = String(state[key]);
-  }
   scene?.update({ ...state });
+  fallbackOfferings?.update(state);
+}
+
+function refreshOfferings() {
+  clearTimeout(offeringTimer);
+  const now = Date.now();
+  const { ages, counts, nextExpiry } = offerings.snapshot(now);
+  Object.assign(state, ages);
+  for (const [key, id] of [['candles', 'candle'], ['flowers', 'flower']]) {
+    byId(id).dataset.count = String(counts[key]);
+    garden.dataset[key] = String(counts[key]);
+  }
+  reflectGarden();
+  if (Number.isFinite(nextExpiry)) {
+    offeringTimer = setTimeout(refreshOfferings, Math.max(1, Math.min(60_000, nextExpiry - now)));
+  }
 }
 
 function offer(key, message) {
-  state[key] = Math.min(Number.MAX_SAFE_INTEGER, count(key) + 1);
-  const saved = write(key, state[key]);
-  reflectGarden();
+  const saved = offerings.add(key);
+  refreshOfferings();
   announce(message + (saved ? '' : ' 此次记录仅在本次停留中保留。'));
 }
 
-byId('candle').addEventListener('click', () => offer('candles', '为 FFF 点亮了一盏烛火。'));
-byId('flower').addEventListener('click', () => offer('flowers', '将一束花轻轻放在了碑前。'));
+byId('candle').addEventListener('click', () => offer('candles', '为 FFF 点亮了一盏烛火，它会燃烧一天。'));
+byId('flower').addEventListener('click', () => offer('flowers', '将白花放在碑前，它会在三天里慢慢凋谢。'));
 
 const noteDateFormat = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
@@ -280,14 +291,14 @@ reflectSound(false);
 window.addEventListener('pagehide', quiet);
 
 function sync() {
-  state.candles = count('candles');
-  state.flowers = count('flowers');
-  reflectGarden();
+  refreshOfferings();
   if (dialog.open) renderNotes();
 }
 window.addEventListener('storage', event => {
   if (event.key === null || event.key.startsWith(keyPrefix)) sync();
+  else if (event.key.startsWith(offeringPrefix)) refreshOfferings();
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshOfferings(); });
 window.addEventListener('pageshow', sync);
 sync();
 refreshTime();
@@ -295,7 +306,7 @@ window.setInterval(refreshTime, 1000);
 
 async function startGarden() {
   try {
-    const { mountGarden } = await import('./garden.js?v=companions');
+    const { mountGarden } = await import('./garden.js?v=mist');
     scene = await mountGarden(garden, { ...state }, showZoom);
     scene.setVisitors(visitors);
     reflectGarden();
@@ -313,10 +324,13 @@ async function startGarden() {
 startGarden();
 
 async function startPresence() {
-  const [{ watchVisitors }, { mountFallbackVisitors }] = await Promise.all([
+  const [{ watchVisitors }, { mountFallbackVisitors }, { mountFallbackOfferings }] = await Promise.all([
     import('./presence.js?v=companions'),
-    import('./silhouette-fallback.js?v=companions')
+    import('./silhouette-fallback.js?v=mist'),
+    import('./fallback-offerings.js?v=mist')
   ]);
+  fallbackOfferings = mountFallbackOfferings(document.querySelector('.fallback-art'));
+  fallbackOfferings.update(state);
   fallbackVisitors = mountFallbackVisitors(document.querySelector('.fallback-art'));
   const stop = watchVisitors(ids => {
     visitors = ids;
@@ -327,6 +341,7 @@ async function startPresence() {
     if (!event.persisted) {
       stop();
       fallbackVisitors.dispose();
+      fallbackOfferings.dispose();
     }
   });
 }

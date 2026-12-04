@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { createSilhouettes } from './silhouettes.js';
+import { candlePositions, bouquetPositions } from './offering-places.js';
+import { createSilhouettes } from './silhouettes.js?v=mist';
 
 // The garden is hand-composed, with repeatable natural variation between stems and stones.
 function randomSource(seed) {
@@ -325,37 +326,59 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
     const sprite=new THREE.Sprite(haloMaterial);sprite.position.set(x,y,z);sprite.scale.setScalar(scale);parent.add(sprite);return sprite;
   }
   const candles=[];
-  const candlePositions=[[-.28,.01,.05,.31],[.06,.011,.22,.22],[-.46,.012,-.18,.23],[-.29,.012,.38,.18],[1.67,.012,.04,.27],[-.64,.015,.04,.22],[1.88,.015,-.12,.19],[1.48,.011,.26,.18],[-.60,.012,.31,.17],[1.82,.01,.20,.15]];
   for(const [x,y,z,h] of candlePositions){
     const g=new THREE.Group();g.position.set(x,y,z);garden.add(g);
     const r=h*0.31;
-    mesh(new THREE.CylinderGeometry(r,r*1.04,h,12),material('#e2c990'),g,0,h/2,0);
-    mesh(new THREE.CylinderGeometry(r*0.91,r*0.94,0.014,12),material('#bda678'),g,0,h,0);
-    mesh(new THREE.CylinderGeometry(.009,.009,.038,5),material('#74604a'),g,0,h+.015,0);
-    const flame=mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffedb1}),g,0,h+.065,0);
+    const wax=mesh(new THREE.CylinderGeometry(r,r*1.04,h,12),material('#e2c990'),g,0,h/2,0);
+    const pool=mesh(new THREE.CylinderGeometry(r*1.09,r*1.15,.014,12),material('#d2b57d'),g,0,.007,0);
+    const tip=new THREE.Group();g.add(tip);tip.position.y=h;
+    mesh(new THREE.CylinderGeometry(r*.91,r*.94,.014,12),material('#bda678'),tip,0,0,0);
+    mesh(new THREE.CylinderGeometry(.009,.009,.038,5),material('#74604a'),tip,0,.015,0);
+    const flame=mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffedb1}),tip,0,.065,0);
     flame.scale.set(.027,.063,.025);flame.castShadow=false;
-    candles.push({g,flame,glow:halo(g,0,h+.06,0,.43),phase:rand()*tau});
+    candles.push({g, wax, pool, tip, h, flame, glow:halo(tip,0,.06,0,.43), phase:rand()*tau, strength:1});
   }
   const bouquets=[];
-  for(const [x,z,n] of [[1.57,-.13,10],[1.73,.05,9],[1.37,.13,8],[1.96,-.37,8],[1.11,.16,8],[-.08,-.37,7],[-.34,-.57,8]]){
+  const dryStem=col('#80724c'), dryPetal=col('#ac8c63');
+  for(const [x,z,n] of bouquetPositions){
     const g=new THREE.Group(); g.position.set(x,.015,z); garden.add(g);
-    const bunch=batch();
+    const bunch=batch(), wilted=[], dryColors=[];
     for(let j=0;j<n;j++){
-      const a=j*tau/n, h=between(.22,.45), dx=Math.cos(a)*between(.035,.18),dz=Math.sin(a)*between(.035,.18);
-      tube(bunch,[V(0,0,0),V(dx*.30,h*.50,dz*.30),V(dx,h,dz)],[.009,.007,.005],4,'#829265');
+      const a=j*tau/n, h=between(.29,.50), dx=Math.cos(a)*between(.035,.18),dz=Math.sin(a)*between(.035,.18);
+      let petals=false;
+      // Record the same vertices at full wilt. Each stem bends outwards and
+      // each petal curls down around its own flower head.
+      const stem={
+        tri(p,q,r,color) {
+          bunch.tri(p,q,r,color);
+          const dry=petals?dryPetal:dryStem;
+          for(const v of [p,q,r]){
+            const bend=h*(Math.min(1,v.y/h)**2);
+            const curl=petals?Math.hypot(v.x-dx,v.z-dz)*1.18:0;
+            wilted.push(v.x+Math.cos(a)*bend*.34, v.y-bend*.48-curl, v.z+Math.sin(a)*bend*.34);
+            dryColors.push(dry.r,dry.g,dry.b);
+          }
+        }
+      };
+      tube(stem,[V(0,0,0),V(dx*.30,h*.50,dz*.30),V(dx,h,dz)],[.009,.007,.005],4,'#829265');
       for(const sign of [-1,1]){
         const side=V(dx*.60+sign*.065,h*.46,dz*.64);
-        bunch.tri(V(dx*.12,h*.16,dz*.14),side,V(dx+sign*.12,h*.73,dz+.035),col('#91a378'));
+        stem.tri(V(dx*.12,h*.16,dz*.14),side,V(dx+sign*.12,h*.73,dz+.035),col('#91a378'));
       }
+      petals=true;
       for(let k=0;k<6;k++){
-        const angle=k*tau/6, ux=Math.cos(angle),uz=Math.sin(angle),s=.066;
+        const angle=k*tau/6, ux=Math.cos(angle),uz=Math.sin(angle),s=.074;
         const root=V(dx,h-.023,dz),edge=V(dx+ux*s,h+s*.75,dz+uz*s);
         const l=V(dx+ux*s*.73-uz*.035,h+s*.38,dz+uz*s*.73+ux*.035);
         const rr=V(dx+ux*s*.73+uz*.035,h+s*.38,dz+uz*s*.73-ux*.035);
-        bunch.tri(root,l,edge,col('#e7ebd8'));bunch.tri(root,edge,rr,col('#f8f6e8'));
+        stem.tri(root,l,edge,col('#e7ebd8'));stem.tri(root,edge,rr,col('#f8f6e8'));
       }
     }
-    bunch.flush(g,false);bouquets.push(g);
+    const flowers=bunch.flush(g,false);
+    flowers.geometry.morphAttributes.position=[new THREE.Float32BufferAttribute(wilted,3)];
+    flowers.geometry.morphAttributes.color=[new THREE.Float32BufferAttribute(dryColors,3)];
+    flowers.updateMorphTargets();
+    bouquets.push(flowers);
   }
   const fireflies=Array.from({length:17},()=> {
     const a=rand()*tau,r=between(1.1,3.65);
@@ -457,9 +480,22 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){dirty=true;request();}});observer.observe(container);
   function update(state={}){
-    const count=value=>Math.max(0,Math.floor(Number(value)||0));
-    candles.forEach(({g},i)=>{g.visible=i<3+count(state.candles);});
-    bouquets.forEach((g,i)=>{g.visible=i<1+count(state.flowers);});
+    const lit=Array.isArray(state.candles)?state.candles.filter(age=>age>=0&&age<1).slice(-candles.length):[];
+    candles.forEach((candle,i)=>{
+      candle.g.visible=i<lit.length;
+      if(!candle.g.visible)return;
+      const age=lit[i], remaining=1-.94*age;
+      candle.wax.scale.y=remaining;
+      candle.tip.position.y=candle.h*remaining;
+      candle.wax.position.y=candle.tip.position.y/2;
+      candle.pool.scale.set(1+age*.65,1,1+age*.28);
+      candle.strength=Math.pow(1-age,.60);
+    });
+    const stems=Array.isArray(state.flowers)?state.flowers.filter(age=>age>=0&&age<1).slice(-bouquets.length):[];
+    bouquets.forEach((flowers,i)=>{
+      flowers.visible=i<stems.length;
+      if(flowers.visible)flowers.morphTargetInfluences[0]=THREE.MathUtils.smoothstep(stems[i],0,1);
+    });
     const nextVigil = Boolean(state.vigil);
     if (nextVigil !== vigil) {
       vigil = nextVigil;
@@ -480,10 +516,13 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
     orbit=THREE.MathUtils.lerp(orbit,goalOrbit,reduced.matches?1:.19);
     pitch=THREE.MathUtils.lerp(pitch,goalPitch,reduced.matches?1:.19);
     aim();
-    for(const {g,flame,glow,phase} of candles){
+    for(const {g,flame,glow,phase,strength} of candles){
       if(!g.visible)continue;
       const t=motion*2.2+phase,s=.98+.055*Math.sin(t*1.33)+.054*Math.sin(t*3.17);
-      flame.scale.y=.063*s;glow.scale.setScalar((vigil?.53:.43)*s);
+      flame.scale.set(.027*strength,.063*s*strength,.025*strength);
+      flame.position.y=.024+.041*strength;
+      glow.position.y=flame.position.y;
+      glow.scale.setScalar((vigil?.53:.43)*s*strength);
     }
     for(const {sprite,home,phase} of fireflies){
       const t=motion*.36+phase;sprite.position.set(home.x+.14*Math.cos(t),home.y+.11*Math.sin(t*1.3),home.z+.08*Math.cos(t*.77));
