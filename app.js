@@ -1,4 +1,5 @@
 import { createOfferingStore, offeringPrefix } from './offerings.js?v=mist';
+import { mountFallbackOfferings } from './fallback-offerings.js?v=mist';
 
 const byId = (id) => document.getElementById(id);
 const keyPrefix = 'fff-memorial.v1.';
@@ -12,11 +13,9 @@ const vigilButton = byId('vigil');
 const offerings = createOfferingStore();
 const state = { candles: [], flowers: [], vigil: false };
 let offeringTimer;
-let fallbackOfferings = null;
+const fallbackOfferings = mountFallbackOfferings(document.querySelector('.fallback-art'));
 let notes = [];
 let scene = null;
-let visitors = [];
-let fallbackVisitors = null;
 let toastTimer;
 let vigilStart = 0;
 
@@ -71,7 +70,7 @@ toast.setAttribute('aria-atomic', 'true');
 
 function reflectGarden() {
   scene?.update({ ...state });
-  fallbackOfferings?.update(state);
+  fallbackOfferings.update(state);
 }
 
 function refreshOfferings() {
@@ -306,9 +305,8 @@ window.setInterval(refreshTime, 1000);
 
 async function startGarden() {
   try {
-    const { mountGarden } = await import('./garden.js?v=mist');
+    const { mountGarden } = await import('./garden.js?v=quiet');
     scene = await mountGarden(garden, { ...state }, showZoom);
-    scene.setVisitors(visitors);
     reflectGarden();
     garden.classList.add('garden-ready');
     const canvas = garden.querySelector('canvas');
@@ -323,26 +321,6 @@ async function startGarden() {
 }
 startGarden();
 
-async function startPresence() {
-  const [{ watchVisitors }, { mountFallbackVisitors }, { mountFallbackOfferings }] = await Promise.all([
-    import('./presence.js?v=companions'),
-    import('./silhouette-fallback.js?v=mist'),
-    import('./fallback-offerings.js?v=mist')
-  ]);
-  fallbackOfferings = mountFallbackOfferings(document.querySelector('.fallback-art'));
-  fallbackOfferings.update(state);
-  fallbackVisitors = mountFallbackVisitors(document.querySelector('.fallback-art'));
-  const stop = watchVisitors(ids => {
-    visitors = ids;
-    scene?.setVisitors(ids);
-    fallbackVisitors.setVisitors(ids);
-  });
-  window.addEventListener('pagehide', event => {
-    if (!event.persisted) {
-      stop();
-      fallbackVisitors.dispose();
-      fallbackOfferings.dispose();
-    }
-  });
-}
-startPresence();
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) fallbackOfferings.dispose();
+});

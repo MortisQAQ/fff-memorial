@@ -1,6 +1,5 @@
 import * as THREE from './vendor/three.module.js';
 import { candlePositions, bouquetPositions } from './offering-places.js';
-import { createSilhouettes } from './silhouettes.js?v=mist';
 
 // The garden is hand-composed, with repeatable natural variation between stems and stones.
 function randomSource(seed) {
@@ -405,7 +404,6 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
     }
   });
   const framing=bounds.getSize(new THREE.Vector2()),center=bounds.getCenter(new THREE.Vector2());
-  const silhouettes = createSilhouettes(garden);
   const maxZoom = 2.5;
   const pan = new THREE.Vector2();
   const pointers = new Map();
@@ -413,11 +411,6 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
   let frame=0,last=0,time=0,dirty=true,visible=true,disposed=false,vigil=false;
   function request(){
     if(!frame&&visible&&!disposed&&!document.hidden)frame=requestAnimationFrame(tick);
-  }
-  function setVisitors(ids) {
-    if (disposed || !silhouettes.setVisitors(ids)) return;
-    dirty = true;
-    request();
   }
   function projectView() {
     // Limit panning to the island, even in a very wide viewport.
@@ -579,11 +572,10 @@ export function mountGarden(container, initialState = {}, onZoomChange = () => {
     canvas.removeEventListener('keydown',key);
     canvas.removeEventListener('wheel',wheel);
     document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake);
-    silhouettes.dispose();
     const geometry=new Set(),mats=new Set();
     garden.traverse(o=>{if(o.isMesh)geometry.add(o.geometry);if(o.material)mats.add(o.material);});
     geometry.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());
     panelTexture.dispose();glowMap.dispose();moon.shadow.map?.dispose();renderer.dispose();canvas.remove();
   }
-  return {update, dispose, stepZoom, resetZoom, setVisitors};
+  return {update, dispose, stepZoom, resetZoom};
 }
